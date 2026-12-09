@@ -2,7 +2,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { apiHandlerInterceptor, provideApiHandler, skipGlobalErrors, toApiResult } from '@meghdad/api-handler';
+import { apiHandlerInterceptor, provideApiHandler, skipGlobalErrors, toApiResult } from '@hasan-akbari/api-handler';
 
 interface Profile { name: string; }
 

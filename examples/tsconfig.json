@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "noEmit": true, "paths": { "@meghdad/api-handler": ["../dist"] } },
+  "compilerOptions": { "noEmit": true, "paths": { "@hasan-akbari/api-handler": ["../dist"] } },
   "angularCompilerOptions": { "compilationMode": "full" },
   "include": ["main.ts"]
 }
