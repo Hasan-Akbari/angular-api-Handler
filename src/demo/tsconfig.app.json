@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "outDir": "../../.angular/demo", "declaration": false, "types": [] },
+  "angularCompilerOptions": { "compilationMode": "full" },
+  "files": ["main.ts"], "include": [], "exclude": []
+}

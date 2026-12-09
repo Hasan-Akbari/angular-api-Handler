@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "paths": { "@meghdad/api-handler": ["../dist"] } },
+  "angularCompilerOptions": { "compilationMode": "full" },
+  "include": ["main.ts"]
+}

@@ -1,0 +1,35 @@
+<header><div class="eyebrow">Developer tools / HTTP</div><h1>API handler playground</h1>
+<p>Send a mock request and inspect what reaches your component. Every response is simulated locally with a 400 ms delay.</p></header>
+<main><div class="scenarios">
+<section><small>01 / RESPONSE</small><h2>Unwrap a success</h2>
+<p>Fetch the users array, then compare it with the same response using <code>skipAutoUnwrap()</code>.</p>
+<button (click)="fetchUsers()" [disabled]="waiting()">Fetch Users (Auto Unwrap)</button>
+<button class="secondary" (click)="fetchEnvelope()" [disabled]="waiting()">Show original envelope</button>
+@if (users(); as value) { <h3>Extracted data</h3><pre>{{ value | json }}</pre> }
+@if (envelope(); as body) { <h3>Original envelope</h3><pre>{{ body | json }}</pre> }</section>
+<section><small>02 / VALIDATION</small><h2>Bind errors to a form</h2>
+<p>This fixture always rejects both fields. Submit to see the server messages on their matching controls.</p>
+<form [formGroup]="form" (ngSubmit)="submit()">
+<label>Email<input type="email" formControlName="email" aria-describedby="email-error" [attr.aria-invalid]="form.controls.email.invalid"></label>
+<span id="email-error">{{ form.controls.email.getError('serverError') }}</span>
+<label>Age<input type="number" formControlName="age" aria-describedby="age-error" [attr.aria-invalid]="form.controls.age.invalid"></label>
+<span id="age-error">{{ form.controls.age.getError('serverError') }}</span>
+<button [disabled]="waiting()">Submit Invalid Form</button></form></section>
+<section><small>03 / RESULT</small><h2>Handle failure as a value</h2>
+<p>Run the business failure, then select success and run again. Both results arrive on the same click subscription.</p>
+<label>Mock outcome<select #scenario><option value="failure">Business failure · HTTP 200</option><option value="success">Users loaded · HTTP 200</option></select></label>
+<button (click)="resultRequests.next(scenario.value === 'success')" [disabled]="waiting()">Safe Fetch (Result Pattern)</button>
+@if (result(); as value) { <pre>{{ value | json }}</pre> }</section>
+<section><small>04 / INFRASTRUCTURE</small><h2>Compare failure modes</h2>
+<p>The silent request uses the same business failure but leaves the notification count unchanged. After a network failure, fetch users to clear the offline indicator.</p>
+<button (click)="fail('business-error-200')" [disabled]="waiting()">Business error (HTTP 200)</button>
+<button (click)="fail('server-500')" [disabled]="waiting()">Server error (HTTP 500)</button>
+<button (click)="fail('network-error')" [disabled]="waiting()">Drop connection (status 0)</button>
+<button class="secondary" (click)="fail('business-error-200', true)" [disabled]="waiting()">Silent Request (No Toast/Global Notification)</button></section>
+</div><aside><small>LIVE / DIAGNOSTICS</small><h2>Dispatcher</h2>
+<p role="status">{{ waiting() ? 'Request in flight…' : outcome() }}</p>
+<dl><dt>Transport</dt><dd>{{ dispatcher.isOffline() ? 'Offline (simulated)' : 'No offline signal' }}</dd>
+<dt>Global notifications</dt><dd>{{ notices.count() }}</dd></dl>
+<div role="status" class="notice">{{ notices.latest() || 'No global notification yet.' }}</div>
+<h3>lastError()</h3><pre>{{ dispatcher.lastError() | json }}</pre>
+<p class="hint">The last error remains visible after a successful request. Each failure also invokes the console logger.</p></aside></main>
