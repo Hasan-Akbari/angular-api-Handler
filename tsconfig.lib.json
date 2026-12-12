@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/lib",
+    "declaration": true,
+    "declarationMap": false,
+    "inlineSources": true
+  },
+  "exclude": [
+    "src/demo/**",
+    "**/*.spec.ts"
+  ]
+}

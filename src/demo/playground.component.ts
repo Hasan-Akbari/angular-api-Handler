@@ -1,11 +1,13 @@
 import { JsonPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, EnvironmentInjector, createEnvironmentInjector, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject, finalize, switchMap } from 'rxjs';
 import { ApiErrorDispatcher, ApiResult, NormalizedApiError, bindFormErrors, skipAutoUnwrap, skipGlobalErrors, toApiResult } from '../public-api';
 import { DemoNotifications } from './demo-notifications';
+import { apiHandlerInterceptor, forceAutoUnwrap, provideApiHandler } from '../public-api';
+import { mockApiInterceptor } from './mock-api.interceptor';
 
 interface User { id: number; name: string; role: string }
 const base = '/api/mock/';
@@ -18,6 +20,12 @@ const base = '/api/mock/';
 export class PlaygroundComponent {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly optInScope = createEnvironmentInjector([
+    provideApiHandler({ autoUnwrap: 'opt-in' }),
+    provideHttpClient(withInterceptors([apiHandlerInterceptor(), mockApiInterceptor])),
+  ], inject(EnvironmentInjector));
+  private readonly optInHttp = this.optInScope.get(HttpClient);
+  readonly comparison = signal<{ url: string; policy: string; body: unknown } | null>(null);
   readonly dispatcher = inject(ApiErrorDispatcher);
   readonly notices = inject(DemoNotifications);
   readonly form = new FormGroup({
@@ -32,6 +40,7 @@ export class PlaygroundComponent {
   readonly outcome = signal('Ready for a request.');
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.optInScope.destroy());
     // Catch inside switchMap so a business failure cannot terminate future clicks.
     this.resultRequests.pipe(
       switchMap(success => {
@@ -52,6 +61,18 @@ export class PlaygroundComponent {
 
   fetchEnvelope(): void {
     this.run(this.http.get<unknown>(base + 'success', { context: skipAutoUnwrap() }), body => this.envelope.set(body));
+  }
+
+  compareOptIn(force: boolean): void {
+    const url = base + 'success';
+    const policy = force ? 'Opt-in with FORCE_AUTO_UNWRAP' : 'Opt-in without a token';
+    this.run(this.optInHttp.get<unknown>(url, { context: force ? forceAutoUnwrap() : undefined }),
+      body => this.comparison.set({ url, policy, body }));
+  }
+
+  compareFilter(url: '/api/mock/legacy/users' | '/archive/users'): void {
+    const policy = url === '/archive/users' ? 'Outside includeUrls' : 'Matched excludeUrls';
+    this.run(this.http.get<unknown>(url), body => this.comparison.set({ url, policy, body }));
   }
 
   submit(): void {

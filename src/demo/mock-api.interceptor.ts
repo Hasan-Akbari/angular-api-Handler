@@ -3,11 +3,13 @@ import { delay, map, of } from 'rxjs';
 
 export const mockApiInterceptor: HttpInterceptorFn = (request, next) => {
   const path = request.url.split('?', 1)[0] ?? '';
-  if (!path.startsWith('/api/mock/')) return next(request);
+  if (!path.startsWith('/api/mock/') && path !== '/archive/users') return next(request);
   const url = request.urlWithParams;
   // Throw after the delay: delay() alone forwards error notifications immediately.
   return of(null).pipe(delay(400), map(() => {
     switch (request.method + ' ' + path) {
+      case 'GET /archive/users':
+      case 'GET /api/mock/legacy/users':
       case 'GET /api/mock/success':
         return new HttpResponse({ url, body: {
           status: 'success', message: 'Users loaded successfully', error: null,

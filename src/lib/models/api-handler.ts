@@ -27,9 +27,14 @@ export type ApiResult<T> =
   | { success: true; data: T }
   | { success: false; error: NormalizedApiError };
 
+export type AutoUnwrapMode = boolean | 'always' | 'never' | 'opt-in';
+export type ApiUrlRule = string | RegExp;
+
 export interface ApiHandlerConfig {
   adapter?: Type<ApiResponseAdapter> | InjectionToken<ApiResponseAdapter>;
-  autoUnwrap?: boolean;
+  autoUnwrap?: AutoUnwrapMode;
+  includeUrls?: ApiUrlRule[];
+  excludeUrls?: ApiUrlRule[];
   enableGlobalNotifications?: boolean;
   logger?: (error: NormalizedApiError) => void;
 }
@@ -39,6 +44,7 @@ export const API_RESPONSE_ADAPTER = new InjectionToken<ApiResponseAdapter>('API_
 
 export const SKIP_GLOBAL_ERROR_NOTIFICATION = new HttpContextToken(() => false);
 export const SKIP_AUTO_UNWRAP = new HttpContextToken(() => false);
+export const FORCE_AUTO_UNWRAP = new HttpContextToken<boolean>(() => false);
 
 export function skipGlobalErrors(context = new HttpContext()): HttpContext {
   return context.set(SKIP_GLOBAL_ERROR_NOTIFICATION, true);
@@ -46,4 +52,8 @@ export function skipGlobalErrors(context = new HttpContext()): HttpContext {
 
 export function skipAutoUnwrap(context = new HttpContext()): HttpContext {
   return context.set(SKIP_AUTO_UNWRAP, true);
+}
+
+export function forceAutoUnwrap(context = new HttpContext()): HttpContext {
+  return context.set(FORCE_AUTO_UNWRAP, true);
 }

@@ -1,11 +1,11 @@
 {
   "name": "@hasan-akbari/api-handler",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "sideEffects": false,
   "scripts": {
     "demo": "ng serve playground",
     "build:demo": "ng build playground",
-    "build": "ng-packagr -p ng-package.json -c tsconfig.json",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.json && node -e \"require('fs').copyFileSync('README.md', 'dist/README.md')\"",
     "check:example": "ngc -p examples/tsconfig.json"
   },
   "peerDependencies": {
