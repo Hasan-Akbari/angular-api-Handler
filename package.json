@@ -1,12 +1,51 @@
 {
   "name": "@hasan-akbari/api-handler",
-  "version": "0.2.1",
+  "version": "0.2.3",
+  "description": "Production-ready Angular HTTP client utilities, configurable interceptors, envelope unwrapping (JSend/custom), and reactive forms error-handling.",
+  "keywords": [
+    "angular",
+    "angular18",
+    "http",
+    "interceptor",
+    "api",
+    "api-handler",
+    "jsend",
+    "envelope",
+    "unwrap",
+    "error-handling",
+    "reactive-forms",
+    "rxjs",
+    "opt-in"
+  ],
+  "homepage": "https://github.com/Hasan-Akbari/angular-api-Handler#readme",
+  "bugs": {
+    "url": "https://github.com/Hasan-Akbari/angular-api-Handler/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hasan-Akbari/angular-api-Handler.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Hasan Akbari",
+    "url": "https://github.com/Hasan-Akbari"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
+  "engines": {
+    "node": "^18.19.1 || >=20.0.0",
+    "npm": ">=9.0.0"
+  },
   "scripts": {
     "demo": "ng serve playground",
     "build:demo": "ng build playground",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
     "build": "ng-packagr -p ng-package.json -c tsconfig.json && node -e \"require('fs').copyFileSync('README.md', 'dist/README.md')\"",
-    "check:example": "ngc -p examples/tsconfig.json"
+    "check:example": "ngc -p examples/tsconfig.json",
+    "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "@angular/common": ">=18.0.0",
@@ -27,6 +66,7 @@
     "@angular/forms": "~18.2.0",
     "@angular/platform-browser": "~18.2.0",
     "ng-packagr": "^18.2.0",
+    "rimraf": "^5.0.10",
     "rxjs": "~7.8.1",
     "typescript": "~5.5.4",
     "zone.js": "~0.14.10"

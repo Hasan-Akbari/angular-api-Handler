@@ -39,16 +39,16 @@ function isRequestActive(
     request: HttpRequest<unknown>,
     config: Readonly<ApiHandlerConfig>,
 ): boolean {
+    if (request.context.get(SKIP_AUTO_UNWRAP)) {
+        return false;
+    }
+
     const forced =
         request.context.has(FORCE_AUTO_UNWRAP) &&
         request.context.get(FORCE_AUTO_UNWRAP);
 
     if (forced) {
         return true;
-    }
-
-    if (request.context.get(SKIP_AUTO_UNWRAP)) {
-        return false;
     }
 
     const url = request.url;
@@ -115,18 +115,24 @@ export const apiHandlerInterceptor: HttpInterceptorFn = (request, next) => {
                 return event;
             }
 
+            if (!active) {
+                return event;
+            }
+
             dispatcher.markReachable();
 
             if (!adapter.isSuccess(event)) {
                 throw new AppNormalizedError(adapter.extractError(event));
             }
 
-            return active
-                ? event.clone({body: adapter.extractData(event)})
-                : event;
+            return event.clone({body: adapter.extractData(event)});
         }),
 
         catchError((cause: unknown) => {
+            if (!active) {
+                return throwError(() => cause);
+            }
+
             const failure = normalizeError(cause, adapter);
 
             dispatcher.dispatch(failure.error, notifyOnError);
